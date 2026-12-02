@@ -1206,7 +1206,7 @@ service cloud.firestore {
         status: 'جديد',
         createdAt: new Date().toISOString()
       };
-
+        orderData.items = cart.map(i => ({ id: i.id, name: i.name, qty: Number(i.qty) }));
       try {
         if (db) {
           await db.collection('orders').add(orderData);
@@ -1224,7 +1224,7 @@ service cloud.firestore {
         const tgChatId = (settings.tgChatId || DEFAULT_SETTINGS.tgChatId).trim();
 
         if (tgToken && tgChatId) {
-          const itemsText = orderData.items.map(i => `• ${i.name} (×${i.qty}) = ${(i.price * i.qty).toLocaleString()}`).join('\n');
+      const itemsText = orderData.items.map(i => '• ' + i.name + ' (×' + i.qty + ')').join('\n');
           const msg = `🔔 *طلب جديد في ${settings.name} (${settings.location})*\n` +
                       `🆔 رقم الطلب: \`${orderData.orderNumber}\`\n` +
                       `👤 الزبون: ${orderData.customerName}\n` +
@@ -1234,7 +1234,7 @@ service cloud.firestore {
                       (orderData.gpsLink ? `🗺️ الخريطة: ${orderData.gpsLink}\n` : '') +
                       (orderData.notes ? `📝 ملاحظات: ${orderData.notes}\n` : '') +
                       `\n🍽️ *الأصناف:*\n${itemsText}\n\n` +
-                      `💰 *المجموع الكلي:* ${orderData.total.toLocaleString()} ${settings.currency}`;
+                     '';
 
           await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
             method: 'POST',
